@@ -1,6 +1,7 @@
 import BpmnModeler from 'bpmn-js/lib/Modeler';
 
 import DocOverlayModule from '../client/DocOverlay';
+import { OVERVIEW_BELOW } from '../client/DocOverlay/DocOverlay';
 import showcase from './showcase.bpmn';
 import sample from './sample.bpmn';
 
@@ -14,15 +15,19 @@ const modeler = window.modeler = new BpmnModeler({
 const diagrams = { showcase, sample };
 const $ = id => document.getElementById(id);
 
-// Fit the diagram, leaving room for the bpmn-js palette (left) and the plugin toolbar (top)
+// Fit the diagram, leaving room for the bpmn-js palette (left) and the plugin toolbar (top). On a
+// small screen, stop just above the plugin's overview threshold so the doc icons stay visible.
+const MIN_FIT_SCALE = OVERVIEW_BELOW + 0.05;
+
 function fit() {
   const canvas = modeler.get('canvas');
   const { inner, outer } = canvas.viewbox();
   if (!inner.width || !inner.height) return;
-  const pad = { left: 90, top: 70, right: 24, bottom: 24 };
-  const scale = Math.min(1,
+  const toolbar = document.querySelector('#canvas .itba-doc-toolbar');
+  const pad = { left: 90, top: toolbar ? toolbar.offsetTop + toolbar.offsetHeight + 16 : 70, right: 24, bottom: 24 };
+  const scale = Math.max(MIN_FIT_SCALE, Math.min(1,
     (outer.width - pad.left - pad.right) / inner.width,
-    (outer.height - pad.top - pad.bottom) / inner.height);
+    (outer.height - pad.top - pad.bottom) / inner.height));
   canvas.viewbox({
     x: inner.x - pad.left / scale,
     y: inner.y - pad.top / scale,
