@@ -6,7 +6,7 @@
     "type": "git",
     "url": "https://github.com/NAIT-ITBA/process-viewer.git"
   },
-  "homepage": "https://nait-itba.github.io/process-viewer/",
+  "homepage": "https://itba.ca/process-viewer/",
   "bugs": "https://github.com/NAIT-ITBA/process-viewer/issues",
   "main": "index.js",
   "scripts": {

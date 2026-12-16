@@ -6,7 +6,7 @@ It shows the **Documentation** written on BPMN elements as notes right on the ca
 
 Plugin built by [ITBA](https://www.itba.ca) student innovators.
 
-**[Try the live demo](https://nait-itba.github.io/process-viewer/)**: the plugin running in your browser, with a sample process that uses every feature. No install needed.
+**[Try the live demo](https://itba.ca/process-viewer/)**: the plugin running in your browser, with a sample process that uses every feature. No install needed.
 
 ## Features
 
