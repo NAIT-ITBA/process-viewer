@@ -3,7 +3,7 @@
   Build the plugin and install it into your local Camunda Desktop Modeler.
 .DESCRIPTION
   Copies index.js, dist/, style/, LICENSE and README.md into
-  %APPDATA%\camunda-modeler\resources\plugins\itba-process-viewer (or -PluginsDir).
+  %APPDATA%\camunda-modeler\resources\plugins\process-viewer (or -PluginsDir).
   Restart the Modeler afterwards.
 .EXAMPLE
   npm run install-local
@@ -23,7 +23,10 @@ if (-not $NoBuild) {
   try { npm run build; if ($LASTEXITCODE) { throw 'Build failed' } } finally { Pop-Location }
 }
 
-$target = Join-Path $PluginsDir 'itba-process-viewer'
+$target = Join-Path $PluginsDir 'process-viewer'
+# Before 0.2.0 the plugin folder was named itba-process-viewer; remove it so the plugin doesn't load twice
+$legacy = Join-Path $PluginsDir 'itba-process-viewer'
+if (Test-Path -LiteralPath $legacy) { Remove-Item -LiteralPath $legacy -Recurse -Force; Write-Host "Removed old $legacy" }
 if (Test-Path -LiteralPath $target) { Remove-Item -LiteralPath $target -Recurse -Force }
 New-Item -ItemType Directory -Force $target | Out-Null
 

@@ -1,18 +1,19 @@
 {
-  "name": "itba-process-viewer",
+  "name": "process-viewer",
   "version": "0.1.0",
   "description": "A plugin for Camunda Desktop Modeler that provides business analysis views and quick access to process information.",
   "repository": {
     "type": "git",
-    "url": "https://github.com/NAIT-ITBA/itba-process-viewer.git"
+    "url": "https://github.com/NAIT-ITBA/process-viewer.git"
   },
-  "homepage": "https://github.com/NAIT-ITBA/itba-process-viewer#readme",
-  "bugs": "https://github.com/NAIT-ITBA/itba-process-viewer/issues",
+  "homepage": "https://itba.ca/process-viewer/",
+  "bugs": "https://github.com/NAIT-ITBA/process-viewer/issues",
   "main": "index.js",
   "scripts": {
     "build": "webpack --mode production",
     "watch": "webpack --mode development --watch",
-    "dev": "webpack serve --config webpack.dev.config.js",
+    "dev": "webpack serve --config webpack.demo.config.js",
+    "build:demo": "webpack --config webpack.demo.config.js --mode production && node scripts/build-demo.js",
     "install-local": "pwsh -NoProfile -File scripts/install-local.ps1"
   },
   "keywords": [

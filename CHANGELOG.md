@@ -4,6 +4,9 @@ All notable changes to this project are listed here. Versions follow [Semantic V
 
 ## [Unreleased]
 
+- Renamed from ITBA Process Viewer to Process Viewer. The repository is now `NAIT-ITBA/process-viewer` and the plugin folder is `process-viewer`. When upgrading, delete the old `itba-process-viewer` plugin folder (`npm run install-local` does this for you)
+- Live demo on GitHub Pages, with a showcase diagram that uses every feature and a documentation editor
+
 ## 0.1.0
 
 First version, ported from the standalone ITBA BPMN documentation viewer.

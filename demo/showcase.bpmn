@@ -1,0 +1,256 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" id="Definitions_Showcase" targetNamespace="http://bpmn.io/schema/bpmn">
+  <bpmn:collaboration id="Collab_Loan">
+    <bpmn:participant id="P_Student" name="Student">
+      <bpmn:documentation>The person borrowing equipment. Their side of the process is not modelled here, only the messages they send and receive.</bpmn:documentation>
+    </bpmn:participant>
+    <bpmn:participant id="P_Lab" name="Lab services" processRef="Process_Loan">
+      <bpmn:documentation>Lends lab equipment to students for course projects.
+
+Two roles take part: the **front desk** and a **technician**.</bpmn:documentation>
+    </bpmn:participant>
+    <bpmn:messageFlow id="MF_Request" name="Loan request" sourceRef="P_Student" targetRef="Start_Request">
+      <bpmn:documentation>Submitted through the online loan form.</bpmn:documentation>
+    </bpmn:messageFlow>
+    <bpmn:messageFlow id="MF_Confirm" name="Loan confirmation" sourceRef="End_Loaned" targetRef="P_Student" />
+  </bpmn:collaboration>
+  <bpmn:process id="Process_Loan" isExecutable="false">
+    <bpmn:laneSet id="LaneSet_Loan">
+      <bpmn:lane id="Lane_Desk" name="Front desk">
+        <bpmn:documentation>Staffed 8:00 to 16:00 on weekdays.</bpmn:documentation>
+        <bpmn:flowNodeRef>Start_Request</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_Check</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Gw_Eligible</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_Missing</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Timer_Wait</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_Handover</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>End_Loaned</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_Tech" name="Technician">
+        <bpmn:flowNodeRef>Sub_Prepare</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_Test</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>DOR_Form</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>DSR_Inventory</bpmn:flowNodeRef>
+      </bpmn:lane>
+    </bpmn:laneSet>
+    <bpmn:startEvent id="Start_Request" name="Loan requested">
+      <bpmn:documentation>A student asks to borrow equipment for a course project.</bpmn:documentation>
+      <bpmn:outgoing>F_1</bpmn:outgoing>
+      <bpmn:messageEventDefinition id="MED_Request" />
+    </bpmn:startEvent>
+    <bpmn:userTask id="Task_Check" name="Check eligibility">
+      <bpmn:documentation>Confirm that the student:
+
+1. is enrolled this term
+2. has **no overdue** loans
+3. has completed the lab safety module
+
+Links open in a new tab, like this [BPMN 2.0 specification](https://www.omg.org/spec/BPMN/2.0.2/).</bpmn:documentation>
+      <bpmn:incoming>F_1</bpmn:incoming>
+      <bpmn:incoming>F_5</bpmn:incoming>
+      <bpmn:outgoing>F_2</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:exclusiveGateway id="Gw_Eligible" name="Eligible?">
+      <bpmn:documentation>All three checks must pass.</bpmn:documentation>
+      <bpmn:incoming>F_2</bpmn:incoming>
+      <bpmn:outgoing>F_3</bpmn:outgoing>
+      <bpmn:outgoing>F_6</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:sendTask id="Task_Missing" name="Ask for missing details">
+      <bpmn:documentation>Email the student what is missing, using template `LOAN-02`.</bpmn:documentation>
+      <bpmn:incoming>F_3</bpmn:incoming>
+      <bpmn:outgoing>F_4</bpmn:outgoing>
+    </bpmn:sendTask>
+    <bpmn:intermediateCatchEvent id="Timer_Wait" name="2 days">
+      <bpmn:documentation>Give the student two working days to reply, then check again.</bpmn:documentation>
+      <bpmn:incoming>F_4</bpmn:incoming>
+      <bpmn:outgoing>F_5</bpmn:outgoing>
+      <bpmn:timerEventDefinition id="TED_Wait" />
+    </bpmn:intermediateCatchEvent>
+    <bpmn:subProcess id="Sub_Prepare" name="Prepare equipment">
+      <bpmn:documentation>Expand the **+** marker to see the steps inside. Notes inside a subprocess are part of the ‹ › tour too.</bpmn:documentation>
+      <bpmn:incoming>F_6</bpmn:incoming>
+      <bpmn:outgoing>F_7</bpmn:outgoing>
+      <bpmn:dataInputAssociation id="DIA_Form">
+        <bpmn:sourceRef>DOR_Form</bpmn:sourceRef>
+      </bpmn:dataInputAssociation>
+      <bpmn:startEvent id="Start_Prepare">
+        <bpmn:outgoing>F_S1</bpmn:outgoing>
+      </bpmn:startEvent>
+      <bpmn:task id="Task_Pick" name="Pick items">
+        <bpmn:documentation>Done once for each item on the loan form, in parallel.</bpmn:documentation>
+        <bpmn:incoming>F_S1</bpmn:incoming>
+        <bpmn:outgoing>F_S2</bpmn:outgoing>
+        <bpmn:multiInstanceLoopCharacteristics />
+      </bpmn:task>
+      <bpmn:task id="Task_Pack" name="Pack kit">
+        <bpmn:documentation>Pack the items with the printed checklist and a return label.</bpmn:documentation>
+        <bpmn:incoming>F_S2</bpmn:incoming>
+        <bpmn:outgoing>F_S3</bpmn:outgoing>
+      </bpmn:task>
+      <bpmn:endEvent id="End_Prepare">
+        <bpmn:incoming>F_S3</bpmn:incoming>
+      </bpmn:endEvent>
+      <bpmn:sequenceFlow id="F_S1" sourceRef="Start_Prepare" targetRef="Task_Pick" />
+      <bpmn:sequenceFlow id="F_S2" sourceRef="Task_Pick" targetRef="Task_Pack" />
+      <bpmn:sequenceFlow id="F_S3" sourceRef="Task_Pack" targetRef="End_Prepare" />
+    </bpmn:subProcess>
+    <bpmn:task id="Task_Test" name="Test equipment">
+      <bpmn:documentation>Repeat until every item passes its bench test. Log each result in the inventory system.</bpmn:documentation>
+      <bpmn:incoming>F_7</bpmn:incoming>
+      <bpmn:outgoing>F_8</bpmn:outgoing>
+      <bpmn:dataOutputAssociation id="DOA_Inventory">
+        <bpmn:targetRef>DSR_Inventory</bpmn:targetRef>
+      </bpmn:dataOutputAssociation>
+      <bpmn:standardLoopCharacteristics />
+    </bpmn:task>
+    <bpmn:manualTask id="Task_Handover" name="Hand over equipment">
+      <bpmn:documentation>The student signs for the kit at the desk. Due date: **14 days** from today.</bpmn:documentation>
+      <bpmn:incoming>F_8</bpmn:incoming>
+      <bpmn:outgoing>F_9</bpmn:outgoing>
+    </bpmn:manualTask>
+    <bpmn:endEvent id="End_Loaned" name="Equipment loaned">
+      <bpmn:incoming>F_9</bpmn:incoming>
+      <bpmn:messageEventDefinition id="MED_Confirm" />
+    </bpmn:endEvent>
+    <bpmn:dataObjectReference id="DOR_Form" name="Loan form" dataObjectRef="DO_Form" />
+    <bpmn:dataObject id="DO_Form" />
+    <bpmn:dataStoreReference id="DSR_Inventory" name="Inventory system" />
+    <bpmn:sequenceFlow id="F_1" sourceRef="Start_Request" targetRef="Task_Check" />
+    <bpmn:sequenceFlow id="F_2" sourceRef="Task_Check" targetRef="Gw_Eligible" />
+    <bpmn:sequenceFlow id="F_3" name="No" sourceRef="Gw_Eligible" targetRef="Task_Missing" />
+    <bpmn:sequenceFlow id="F_4" sourceRef="Task_Missing" targetRef="Timer_Wait" />
+    <bpmn:sequenceFlow id="F_5" sourceRef="Timer_Wait" targetRef="Task_Check">
+      <bpmn:documentation>Rework: back to the eligibility check.</bpmn:documentation>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="F_6" name="Yes" sourceRef="Gw_Eligible" targetRef="Sub_Prepare">
+      <bpmn:documentation>Hand-off from the front desk to the technician.</bpmn:documentation>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="F_7" sourceRef="Sub_Prepare" targetRef="Task_Test" />
+    <bpmn:sequenceFlow id="F_8" sourceRef="Task_Test" targetRef="Task_Handover" />
+    <bpmn:sequenceFlow id="F_9" sourceRef="Task_Handover" targetRef="End_Loaned" />
+  </bpmn:process>
+  <bpmndi:BPMNDiagram id="Diagram_Loan">
+    <bpmndi:BPMNPlane id="Plane_Loan" bpmnElement="Collab_Loan">
+      <bpmndi:BPMNShape id="P_Student_di" bpmnElement="P_Student" isHorizontal="true">
+        <dc:Bounds x="160" y="40" width="1080" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="P_Lab_di" bpmnElement="P_Lab" isHorizontal="true">
+        <dc:Bounds x="160" y="160" width="1080" height="480" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_Desk_di" bpmnElement="Lane_Desk" isHorizontal="true">
+        <dc:Bounds x="190" y="160" width="1050" height="240" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_Tech_di" bpmnElement="Lane_Tech" isHorizontal="true">
+        <dc:Bounds x="190" y="400" width="1050" height="240" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Start_Request_di" bpmnElement="Start_Request">
+        <dc:Bounds x="232" y="312" width="36" height="36" />
+        <bpmndi:BPMNLabel><dc:Bounds x="212" y="355" width="77" height="14" /></bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_Check_di" bpmnElement="Task_Check">
+        <dc:Bounds x="310" y="290" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gw_Eligible_di" bpmnElement="Gw_Eligible" isMarkerVisible="true">
+        <dc:Bounds x="460" y="305" width="50" height="50" />
+        <bpmndi:BPMNLabel><dc:Bounds x="516" y="340" width="45" height="14" /></bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_Missing_di" bpmnElement="Task_Missing">
+        <dc:Bounds x="560" y="185" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Timer_Wait_di" bpmnElement="Timer_Wait">
+        <dc:Bounds x="702" y="207" width="36" height="36" />
+        <bpmndi:BPMNLabel><dc:Bounds x="704" y="250" width="33" height="14" /></bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Sub_Prepare_di" bpmnElement="Sub_Prepare" isExpanded="false">
+        <dc:Bounds x="560" y="470" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_Test_di" bpmnElement="Task_Test">
+        <dc:Bounds x="740" y="470" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_Handover_di" bpmnElement="Task_Handover">
+        <dc:Bounds x="920" y="290" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="End_Loaned_di" bpmnElement="End_Loaned">
+        <dc:Bounds x="1082" y="312" width="36" height="36" />
+        <bpmndi:BPMNLabel><dc:Bounds x="1056" y="355" width="88" height="14" /></bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="DOR_Form_di" bpmnElement="DOR_Form">
+        <dc:Bounds x="592" y="570" width="36" height="50" />
+        <bpmndi:BPMNLabel><dc:Bounds x="636" y="588" width="51" height="14" /></bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="DSR_Inventory_di" bpmnElement="DSR_Inventory">
+        <dc:Bounds x="765" y="570" width="50" height="50" />
+        <bpmndi:BPMNLabel><dc:Bounds x="822" y="588" width="83" height="14" /></bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="F_1_di" bpmnElement="F_1">
+        <di:waypoint x="268" y="330" /><di:waypoint x="310" y="330" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F_2_di" bpmnElement="F_2">
+        <di:waypoint x="410" y="330" /><di:waypoint x="460" y="330" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F_3_di" bpmnElement="F_3">
+        <di:waypoint x="485" y="305" /><di:waypoint x="485" y="225" /><di:waypoint x="560" y="225" />
+        <bpmndi:BPMNLabel><dc:Bounds x="493" y="262" width="15" height="14" /></bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F_4_di" bpmnElement="F_4">
+        <di:waypoint x="660" y="225" /><di:waypoint x="702" y="225" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F_5_di" bpmnElement="F_5">
+        <di:waypoint x="720" y="207" /><di:waypoint x="720" y="175" /><di:waypoint x="360" y="175" /><di:waypoint x="360" y="290" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F_6_di" bpmnElement="F_6">
+        <di:waypoint x="485" y="355" /><di:waypoint x="485" y="510" /><di:waypoint x="560" y="510" />
+        <bpmndi:BPMNLabel><dc:Bounds x="491" y="425" width="19" height="14" /></bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F_7_di" bpmnElement="F_7">
+        <di:waypoint x="660" y="510" /><di:waypoint x="740" y="510" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F_8_di" bpmnElement="F_8">
+        <di:waypoint x="840" y="510" /><di:waypoint x="970" y="510" /><di:waypoint x="970" y="370" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F_9_di" bpmnElement="F_9">
+        <di:waypoint x="1020" y="330" /><di:waypoint x="1082" y="330" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="DIA_Form_di" bpmnElement="DIA_Form">
+        <di:waypoint x="610" y="570" /><di:waypoint x="610" y="550" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="DOA_Inventory_di" bpmnElement="DOA_Inventory">
+        <di:waypoint x="790" y="550" /><di:waypoint x="790" y="570" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="MF_Request_di" bpmnElement="MF_Request">
+        <di:waypoint x="250" y="120" /><di:waypoint x="250" y="312" />
+        <bpmndi:BPMNLabel><dc:Bounds x="258" y="133" width="69" height="14" /></bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="MF_Confirm_di" bpmnElement="MF_Confirm">
+        <di:waypoint x="1100" y="312" /><di:waypoint x="1100" y="120" />
+        <bpmndi:BPMNLabel><dc:Bounds x="1108" y="133" width="90" height="14" /></bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+  <bpmndi:BPMNDiagram id="Diagram_Prepare">
+    <bpmndi:BPMNPlane id="Plane_Prepare" bpmnElement="Sub_Prepare">
+      <bpmndi:BPMNShape id="Start_Prepare_di" bpmnElement="Start_Prepare">
+        <dc:Bounds x="182" y="82" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_Pick_di" bpmnElement="Task_Pick">
+        <dc:Bounds x="270" y="60" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_Pack_di" bpmnElement="Task_Pack">
+        <dc:Bounds x="430" y="60" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="End_Prepare_di" bpmnElement="End_Prepare">
+        <dc:Bounds x="592" y="82" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="F_S1_di" bpmnElement="F_S1">
+        <di:waypoint x="218" y="100" /><di:waypoint x="270" y="100" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F_S2_di" bpmnElement="F_S2">
+        <di:waypoint x="370" y="100" /><di:waypoint x="430" y="100" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F_S3_di" bpmnElement="F_S3">
+        <di:waypoint x="530" y="100" /><di:waypoint x="592" y="100" />
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>

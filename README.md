@@ -1,10 +1,12 @@
-# ITBA Process Viewer
+# Process Viewer
 
 A plugin for [Camunda Desktop Modeler](https://camunda.com/download/modeler/) that provides business analysis views and quick access to process information.
 
 It shows the **Documentation** written on BPMN elements as notes right on the canvas, so anyone reading a process can see what each step means without clicking through the properties panel.
 
 Plugin built by [ITBA](https://www.itba.ca) student innovators.
+
+**[Try the live demo](https://itba.ca/process-viewer/)**: the plugin running in your browser, with a sample process that uses every feature. No install needed.
 
 ## Features
 
@@ -26,13 +28,15 @@ To write documentation, select an element and use the **Documentation** field in
 
 ## Install
 
-1. Download `itba-process-viewer-<version>.zip` from the [latest release](https://github.com/NAIT-ITBA/itba-process-viewer/releases/latest).
-2. Unzip it into the Modeler's plugins folder, so you end up with `plugins/itba-process-viewer/index.js`:
+1. Download `process-viewer-<version>.zip` from the [latest release](https://github.com/NAIT-ITBA/process-viewer/releases/latest).
+2. Unzip it into the Modeler's plugins folder, so you end up with `plugins/process-viewer/index.js`:
    - **Windows:** `%APPDATA%\camunda-modeler\resources\plugins\`
    - **macOS:** `~/Library/Application Support/camunda-modeler/resources/plugins/`
    - **Linux:** `~/.config/camunda-modeler/resources/plugins/`
    - Or the `resources/plugins/` folder next to the Modeler executable (this one is replaced when you upgrade the Modeler).
 3. Restart Camunda Modeler. Open a BPMN diagram: the toolbar appears at the top right of the canvas. If the plugin fails to load, the Modeler's log panel shows the error.
+
+Upgrading from 0.1.0? The plugin folder was renamed from `itba-process-viewer` to `process-viewer`. Delete the old `itba-process-viewer` folder, or the plugin loads twice.
 
 Built for Camunda Desktop Modeler 5.54 (bpmn-js 18).
 
@@ -42,12 +46,13 @@ Requires Node.js 20 or later.
 
 ```sh
 npm install
-npm run dev            # test page with a bpmn-js modeler and a sample diagram: http://localhost:8087
+npm run dev            # the demo page (bpmn-js modeler + plugin + sample diagrams): http://localhost:8087
 npm run build          # builds dist/client.js
+npm run build:demo     # builds the demo page into site/ (what GitHub Pages serves)
 npm run install-local  # builds and copies the plugin into %APPDATA%\camunda-modeler (Windows, PowerShell 7)
 ```
 
-In the dev page, drop any `.bpmn` file onto the window to try it. After `npm run install-local`, restart the Modeler to load the new build.
+In the demo page, drop any `.bpmn` file onto the window to try it. After `npm run install-local`, restart the Modeler to load the new build.
 
 ### Layout
 
@@ -57,7 +62,7 @@ client/index.js                 registers the bpmn-js module with the Modeler
 client/DocOverlay/DocOverlay.js icons, notes, stepping, toolbar, overview mode
 client/DocOverlay/highlights.js highlight categories
 style/style.css                 all styles (classes prefixed itba-)
-dev/                            browser test page and sample diagram
+demo/                           demo page (dev harness and GitHub Pages) and sample diagrams
 ```
 
 ### Release
@@ -65,6 +70,8 @@ dev/                            browser test page and sample diagram
 1. Update `version` in `package.json` and `CHANGELOG.md`.
 2. Commit, then tag and push: `git tag v0.2.0 && git push origin main --tags`.
 3. GitHub Actions builds the plugin and publishes a release with the zip attached.
+
+Every push to `main` also rebuilds the demo and deploys it to GitHub Pages (`.github/workflows/pages.yml`).
 
 ## Contributing
 

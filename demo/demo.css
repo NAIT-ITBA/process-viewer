@@ -1,0 +1,39 @@
+/* Demo page chrome only. The plugin's own styles are in style/style.css. */
+html, body { margin: 0; height: 100%; font-family: "Segoe UI", system-ui, -apple-system, sans-serif; color: #161616; }
+body { display: flex; flex-direction: column; }
+
+.top { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 16px; padding: 8px 14px; border-bottom: 1px solid #e0e0e0; font-size: 13px; color: #525252; }
+.top h1 { margin: 0; font-size: 16px; color: #161616; }
+.top h1 span { font-weight: 400; color: #6f6f6f; }
+.top label { display: flex; align-items: center; gap: 6px; }
+.top select, .top button { font: inherit; padding: 3px 6px; border: 1px solid #c6c6c6; border-radius: 4px; background: #fff; }
+.top button { cursor: pointer; }
+.top button[aria-expanded="true"] { background: #e8f0fe; border-color: #0f62fe; }
+.top .file input { max-width: 190px; font: inherit; }
+.top .spacer { flex: 1; }
+.top a { color: #0f62fe; text-decoration: none; }
+.top a:hover { text-decoration: underline; }
+
+main { flex: 1; min-height: 0; display: flex; }
+#canvas { flex: 1; min-width: 0; position: relative; }
+#canvas.dropping { outline: 3px dashed #0f62fe; outline-offset: -6px; }
+
+#panel { width: 320px; overflow: auto; border-left: 1px solid #e0e0e0; background: #fafafa; padding: 4px 16px 16px; font-size: 13px; line-height: 1.45; }
+#panel[hidden] { display: none; }
+#panel h2 { font-size: 14px; margin: 14px 0 6px; }
+#panel p { margin: 0 0 8px; }
+.steps { margin: 0 0 8px; padding-left: 20px; }
+.steps li { margin-bottom: 6px; }
+.i { display: inline-block; width: 15px; height: 15px; line-height: 15px; border-radius: 50%; background: #0f62fe; color: #fff; text-align: center; font: italic 700 11px Georgia, serif; }
+kbd { font: 11px ui-monospace, Consolas, monospace; padding: 0 4px; border: 1px solid #c6c6c6; border-bottom-width: 2px; border-radius: 3px; background: #fff; }
+.editor textarea { box-sizing: border-box; width: 100%; resize: vertical; font: 12px/1.4 ui-monospace, Consolas, monospace; padding: 6px; border: 1px solid #c6c6c6; border-radius: 4px; }
+.editor textarea:focus { outline: 2px solid #0f62fe; outline-offset: -1px; }
+#doc-target b { color: #161616; }
+.muted { color: #6f6f6f; }
+.small { font-size: 12px; }
+#panel footer { margin-top: 16px; padding-top: 10px; border-top: 1px solid #e0e0e0; }
+
+@media (max-width: 760px) {
+  main { flex-direction: column; }
+  #panel { width: auto; max-height: 40vh; border-left: 0; border-top: 1px solid #e0e0e0; }
+}
