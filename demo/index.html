@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Process Viewer: live demo</title>
+<meta name="description" content="Live demo of Process Viewer, a Camunda Desktop Modeler plugin that shows BPMN documentation as notes on the canvas.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='15' fill='%230f62fe'/%3E%3Ctext x='16' y='23' text-anchor='middle' font-family='Georgia,serif' font-style='italic' font-weight='700' font-size='20' fill='white'%3Ei%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="bpmn-js/diagram-js.css">
+<link rel="stylesheet" href="bpmn-js/bpmn-js.css">
+<link rel="stylesheet" href="bpmn-js/bpmn-font/css/bpmn-embedded.css">
+<link rel="stylesheet" href="style/style.css">
+<link rel="stylesheet" href="demo.css">
+</head>
+<body>
+<header class="top">
+  <h1>Process Viewer <span>live demo</span></h1>
+  <label>Diagram
+    <select id="diagram">
+      <option value="showcase">Equipment loan (every feature)</option>
+      <option value="sample">Service request (small)</option>
+    </select>
+  </label>
+  <label class="file">Open your own .bpmn<input type="file" id="file" accept=".bpmn,.xml"></label>
+  <span class="spacer"></span>
+  <a href="https://github.com/NAIT-ITBA/process-viewer#install">Install the plugin</a>
+  <a href="https://github.com/NAIT-ITBA/process-viewer">GitHub</a>
+  <button type="button" id="panel-toggle" aria-expanded="true" aria-controls="panel">Guide</button>
+</header>
+<main>
+  <div id="canvas"></div>
+  <aside id="panel">
+    <section>
+      <h2>Try it</h2>
+      <p>This is the plugin running inside a plain bpmn-js modeler, the same engine Camunda Desktop Modeler uses. Everything on the canvas is the plugin; this panel is only part of the demo.</p>
+      <ol class="steps">
+        <li><b>Hover a blue <span class="i">i</span></b> to open that element's note. Click it to select the element too.</li>
+        <li><b>Drag a note</b> by its header (double-click to snap it back). Drag the bottom edge to resize it (double-click to reset). Close it with <b>×</b>.</li>
+        <li><b>Step through</b> every note in reading order with <b>‹ ›</b> in the toolbar, or <kbd>←</kbd> <kbd>→</kbd> with nothing selected. The tour goes into the <i>Prepare equipment</i> subprocess too.</li>
+        <li><b>Highlight</b> one kind of element from the toolbar menu: activities, subprocesses, loops, hand-offs, events, collaboration or data objects.</li>
+        <li><b>Zoom out</b> below 60% (<kbd>Ctrl</kbd> + scroll): notes close and icons hide so the whole process is clear. Zoom back in to bring them back.</li>
+        <li><b>Edit</b> the documentation below and watch the icon, note and counts update live. Clear the text and the icon goes away.</li>
+      </ol>
+      <p class="keys"><kbd>D</kbd> show or hide icons · <kbd>Esc</kbd> close all notes</p>
+    </section>
+    <section class="editor">
+      <h2>Documentation</h2>
+      <p id="doc-target" class="muted">Select an element on the canvas to edit its documentation. Markdown works.</p>
+      <textarea id="doc-text" rows="7" disabled placeholder="No documentation yet. Type here to add some."></textarea>
+      <p class="muted small">In Camunda Desktop Modeler you write this in the properties panel's <b>Documentation</b> field.</p>
+    </section>
+    <footer class="muted small">
+      Open source under the MIT licence. An independent project, not affiliated with or endorsed by Camunda.
+    </footer>
+  </aside>
+</main>
+<script src="app.js"></script>
+</body>
+</html>
